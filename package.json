@@ -21,11 +21,11 @@
   },
   "homepage": "https://github.com/orangebeard-io/jest-listener#readme",
   "dependencies": {
-    "@jest/reporters": "30.2.0",
-    "@orangebeard-io/javascript-client": "^2.0.8"
+    "@jest/reporters": "30.5.2",
+    "@js-joda/core": "^6.3.2",
+    "@orangebeard-io/javascript-client": "^2.0.12"
   },
   "devDependencies": {
-    "@js-joda/core": "^5.6.5",
-    "typescript": "^5.5.3"
+    "typescript": "^6.0.3"
   }
 }

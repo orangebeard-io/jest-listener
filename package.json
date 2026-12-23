@@ -4,7 +4,8 @@
   "description": "Orangebeard listener for the Javascript Jest unit test framework",
   "main": "dist/index.js",
   "scripts": {
-    "build": "tsc"
+    "build": "tsc",
+    "test": "jest"
   },
   "repository": {
     "type": "git",
@@ -23,9 +24,10 @@
   "dependencies": {
     "@jest/reporters": "30.5.2",
     "@js-joda/core": "^6.3.2",
-    "@orangebeard-io/javascript-client": "^2.0.12"
+    "@orangebeard-io/javascript-client": "^2.0.14"
   },
   "devDependencies": {
+    "jest": "^30.5.2",
     "typescript": "^6.0.3"
   }
 }

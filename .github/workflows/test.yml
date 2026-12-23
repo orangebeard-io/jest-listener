@@ -1,0 +1,54 @@
+name: Test
+
+on:
+  pull_request:
+    branches:
+      - master
+
+permissions:
+  contents: read
+  pull-requests: write # Orangebeard pipeline summary comment
+
+# A newer commit replaces the run of an older one, so that an old run cannot overwrite the summary comment.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false # the tests do not need the token
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      # Pull requests from forks get no secrets, so their tests run without reporting.
+      - name: Run tests
+        run: npm test
+        env:
+          ORANGEBEARD_ENDPOINT: https://app.orangebeard.io/orangebeard
+          ORANGEBEARD_PROJECT: listeners
+          ORANGEBEARD_TOKEN: ${{ secrets.ORANGEBEARD_TOKEN }}
+          ORANGEBEARD_TESTSET: jest-listener
+          ORANGEBEARD_DESCRIPTION: ${{ github.event.pull_request.title }}
+          ORANGEBEARD_ATTRIBUTES: pipeline:pull-request;pr:${{ github.event.pull_request.number }}
+          ORANGEBEARD_REFERENCE_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ORANGEBEARD_RUN_INFO_FILE: ${{ runner.temp }}/orangebeard-run-info.jsonl
+
+      # Shows the Orangebeard run in the job summary and in a comment on the pull request.
+      - name: Orangebeard summary
+        uses: orangebeard-io/pipeline-summary-action@v1
+        if: ${{ !cancelled() }}
+        with:
+          token: ${{ secrets.ORANGEBEARD_TOKEN }}
+          run-info-file: ${{ runner.temp }}/orangebeard-run-info.jsonl

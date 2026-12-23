@@ -127,8 +127,8 @@ export default class OrangebeardReporter implements Reporter {
     });
   }
 
-  onRunComplete(): Promise<void> | void {
-    return this._client.finishTestRun(this._testRunUUID, { endTime: getTime() });
+  async onRunComplete(): Promise<void> {
+    await this._client.finishTestRun(this._testRunUUID, { endTime: getTime() });
   }
 
   getLastError(): Error | undefined {
